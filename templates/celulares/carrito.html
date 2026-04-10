@@ -1,0 +1,330 @@
+{% extends 'base.html' %}
+
+{% block title %}Facturación y Venta{% endblock %}
+
+{% block content %}
+<style>
+    .cart-card {
+        background: var(--card-bg);
+        border-radius: 24px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-md);
+        padding: 40px;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .section-title {
+        font-weight: 800;
+        margin-bottom: 24px;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-title i { color: var(--primary); }
+
+    .table-cart {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 8px;
+    }
+
+    .table-cart th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        padding: 0 16px;
+        text-transform: uppercase;
+    }
+
+    .table-cart td {
+        background: #f9fafb;
+        padding: 16px;
+        border-top: 1px solid var(--border-color);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .table-cart td:first-child { border-left: 1px solid var(--border-color); border-radius: 12px 0 0 12px; }
+    .table-cart td:last-child { border-right: 1px solid var(--border-color); border-radius: 0 12px 12px 0; }
+
+    .total-display {
+        font-size: 2rem;
+        font-weight: 900;
+        color: var(--primary);
+    }
+
+    .client-selector {
+        background: #f3f4f6;
+        border-radius: 16px;
+        padding: 24px;
+        margin-top: 32px;
+    }
+
+    .form-select-lg {
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        font-weight: 600;
+    }
+
+    .btn-finish {
+        background: var(--primary);
+        color: white;
+        padding: 16px 40px;
+        border-radius: 14px;
+        font-weight: 800;
+        border: none;
+        width: 100%;
+        transition: 0.2s;
+        box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-finish:hover:not(:disabled) {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-finish:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #fff;
+        border-radius: 12px;
+        padding: 4px 8px;
+        border: 1px solid var(--border-color);
+        width: fit-content;
+        margin: 0 auto;
+    }
+
+    .btn-qty {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: none;
+        background: #f3f4f6;
+        color: #111827;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        transition: 0.2s;
+    }
+
+    .btn-qty:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-remove {
+        color: #ef4444;
+        background: #fee2e2;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .btn-remove:hover {
+        background: #ef4444;
+        color: white;
+        transform: scale(1.1);
+    }
+</style>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Detalle de Productos -->
+        <div class="col-lg-8">
+            <div class="cart-card">
+                <h4 class="section-title"><i class="fas fa-shopping-cart"></i> Detalle de la Venta</h4>
+                {% if items %}
+                <table class="table-cart">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Precio</th>
+                            <th class="text-center">Cant.</th>
+                            <th class="text-end">Subtotal</th>
+                            <th class="text-end" style="width: 50px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ item.producto.nombre }}</div>
+                                <small class="text-muted">{{ item.producto.sku_codigo }}</small>
+                            </td>
+                            <td>Bs {{ item.producto.precio }}</td>
+                            <td class="text-center">
+                                <div class="qty-control">
+                                    <a href="{% url 'restar_carrito' item.producto.pk %}" class="btn-qty text-decoration-none">-</a>
+                                    <span class="fw-bold px-1">{{ item.cantidad }}</span>
+                                    <a href="{% url 'agregar_carrito' item.producto.pk %}" class="btn-qty text-decoration-none">+</a>
+                                </div>
+                            </td>
+                            <td class="text-end fw-bold">Bs {{ item.subtotal }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'eliminar_item_carrito' item.producto.pk %}" class="btn-remove text-decoration-none">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <a href="{% url 'inicio' %}" class="btn btn-link text-decoration-none fw-bold text-muted">
+                        <i class="fas fa-plus me-2"></i> Agregar más productos
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">No hay productos seleccionados.</p>
+                    <a href="{% url 'inicio' %}" class="btn btn-dark rounded-pill px-4">Ir al Catálogo</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Resumen y Cliente -->
+        <div class="col-lg-4">
+            <div class="cart-card h-100">
+                <h4 class="section-title"><i class="fas fa-user-tag"></i> Finalizar Venta</h4>
+                
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-muted small">TOTAL A COBRAR</label>
+                    <div class="total-display">Bs {{ total }}</div>
+                </div>
+
+                <form action="{% url 'procesar_venta' %}" method="post" id="ventaForm">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small">BUSCAR CLIENTE POR CARNET</label>
+                        <div class="input-group">
+                            <input type="text" id="doc_search" class="form-control form-control-lg border-end-0" placeholder="Nº de Carnet..." style="border-radius: 12px 0 0 12px;">
+                            <button class="btn btn-primary px-3" type="button" onclick="searchClient()" style="border-radius: 0 12px 12px 0;">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+
+                        <!-- Resultado Encontrado -->
+                        <div id="client_result" class="mt-3 animate__animated animate__fadeIn" style="display: none;">
+                            <div class="card bg-success bg-opacity-10 border-success border-opacity-25 rounded-3 p-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="text-success small fw-bold" style="font-size: 0.65rem;">CLIENTE SELECCIONADO</div>
+                                        <div id="client_name" class="fw-bold h6 mb-0 text-dark"></div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="resetClient()">
+                                        <i class="fas fa-times-circle"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- No Encontrado -->
+                        <div id="client_not_found" class="mt-3 animate__animated animate__fadeIn" style="display: none;">
+                            <div class="alert alert-warning border-0 rounded-3 mb-0">
+                                <div class="d-flex align-items-center gap-2 mb-2">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <span class="small fw-bold">Cliente no registrado</span>
+                                </div>
+                                <a href="{% url 'crear_cliente' %}" class="btn btn-sm btn-warning w-100 rounded-pill fw-bold text-dark">
+                                    <i class="fas fa-user-plus me-1"></i> REGISTRAR NUEVO CLIENTE
+                                </a>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="cliente_id" id="cliente_id" value="">
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-4">
+                        <div class="d-flex align-items-center text-success fw-bold">
+                            <i class="fas fa-money-bill-wave me-2"></i> Método: Efectivo
+                        </div>
+                        <small class="text-muted">Solo cobros en efectivo para este entregable.</small>
+                    </div>
+
+                    <button type="submit" class="btn-finish" id="btnFinish" disabled>
+                        COMPLETAR VENTA Y FACTURAR
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function searchClient() {
+        const input = document.getElementById('doc_search');
+        const doc = input.value.trim();
+        if (!doc) return;
+
+        const btn = document.querySelector('button[onclick="searchClient()"]');
+        const originalIcon = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+        fetch(`/buscar-cliente/?doc=${doc}`)
+            .then(response => response.json())
+            .then(data => {
+                btn.innerHTML = originalIcon;
+                const resultDiv = document.getElementById('client_result');
+                const notFoundDiv = document.getElementById('client_not_found');
+                const nameSpan = document.getElementById('client_name');
+                const idInput = document.getElementById('cliente_id');
+                const btnFinish = document.getElementById('btnFinish');
+
+                if (data.success) {
+                    nameSpan.innerText = data.nombre;
+                    idInput.value = data.id;
+                    resultDiv.style.display = 'block';
+                    notFoundDiv.style.display = 'none';
+                    btnFinish.disabled = false;
+                    input.classList.add('is-valid');
+                    input.classList.remove('is-invalid');
+                } else {
+                    resultDiv.style.display = 'none';
+                    notFoundDiv.style.display = 'block';
+                    idInput.value = "";
+                    btnFinish.disabled = true;
+                    input.classList.add('is-invalid');
+                    input.classList.remove('is-valid');
+                }
+            })
+            .catch(err => {
+                btn.innerHTML = originalIcon;
+                console.error('Error:', err);
+            });
+    }
+
+    function resetClient() {
+        document.getElementById('client_result').style.display = 'none';
+        document.getElementById('client_not_found').style.display = 'none';
+        const input = document.getElementById('doc_search');
+        input.value = "";
+        input.classList.remove('is-valid', 'is-invalid');
+        document.getElementById('cliente_id').value = "";
+        document.getElementById('btnFinish').disabled = true;
+    }
+
+    // Permitir buscar al presionar Enter
+    document.getElementById('doc_search').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            searchClient();
+        }
+    });
+
+</script>
+{% endblock %}
