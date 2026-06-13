@@ -1,0 +1,81 @@
+# Diagrama de Casos de Uso - Arquitectura "LA PEGA"
+
+El siguiente diagrama modela las interacciones principales entre los Actores del sistema (Emprendedor y Administrador) y los módulos funcionales construidos durante el desarrollo de la plataforma para la feria tecnológica.
+
+```mermaid
+flowchart LR
+    %% Estilos de Nodos
+    classDef actor fill:#0B1736,stroke:#2563EB,stroke-width:2px,color:#FFF,font-weight:bold;
+    classDef usecase fill:#1E293B,stroke:#475569,stroke-width:1px,color:#E2E8F0,shape:pill;
+    classDef adminusecase fill:#450A0A,stroke:#EF4444,stroke-width:1px,color:#FECACA,shape:pill;
+
+    %% Actores
+    User([👤 Emprendedor]):::actor
+    Admin([🛡️ Administrador]):::actor
+
+    %% Subsistemas (Módulos)
+    subgraph Identidad [Módulos 1 y 2: Identidad y Seguridad]
+        direction TB
+        UC1((Registro con<br>Validación Firebase)):::usecase
+        UC2((Personalización de<br>Perfil y Tema Claro/Oscuro)):::usecase
+    end
+
+    subgraph Social [Módulo 5: Interacción Social]
+        direction TB
+        UC3((Publicar en<br>el Muro)):::usecase
+        UC4((Interacción:<br>Aplausos y Comentarios)):::usecase
+        UC5((Reportar Spam<br>en Muro)):::usecase
+    end
+
+    subgraph Gamificacion [Módulo 4: Desafíos]
+        direction TB
+        UC6((Resolver Quizzes<br>Diarios)):::usecase
+        UC7((Visualizar<br>Ranking Lobby)):::usecase
+    end
+
+    subgraph Ecosistema [Módulos 8 y 9: Células y Auditoría]
+        direction TB
+        UC8((Crear o Unirse a<br>Célula Emprendedora)):::usecase
+        UC9((La Resortera:<br>Co-evaluación Cruzada)):::usecase
+    end
+
+    subgraph Economia [Módulos 3 y 7: Marketplace]
+        direction TB
+        UC10((Consultar<br>Billetera PTS)):::usecase
+        UC11((Canjear<br>Recompensas)):::usecase
+    end
+
+    subgraph PanelAdmin [Módulo 10: Moderación y Sorteos]
+        direction TB
+        UC12((Borrar Publicaciones<br>Inapropiadas)):::adminusecase
+        UC13((Ejecutar Ruleta de<br>Sorteos Ponderada)):::adminusecase
+        UC14((Inyectar Datos<br>Seed para Demo)):::adminusecase
+    end
+
+    %% Relaciones del Emprendedor (User)
+    User --> UC1
+    User --> UC2
+    User --> UC3
+    User --> UC4
+    User --> UC5
+    User --> UC6
+    User --> UC7
+    User --> UC8
+    User --> UC9
+    User --> UC10
+    User --> UC11
+
+    %% Relación de Dependencia o Restricción (Include/Extend lógico)
+    UC11 -.->|Requiere Candado Abierto| UC9
+
+    %% Relaciones del Administrador (Admin)
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC14
+    Admin -.->|Audita| UC5
+```
+
+### Descripción de los Flujos Críticos:
+1. **La Barrera de Entrada (UC1):** El usuario no puede interactuar con ningún otro módulo hasta que el sistema de validación de Firebase (Anti-Cuentas Fantasma) certifique el enlace en su bandeja de correo.
+2. **El Candado de Salida (UC9 ➔ UC11):** Una relación crítica. El Emprendedor no puede ejecutar el **Canje de Recompensas (UC11)** si pertenece a una Célula Emprendedora y no ha completado el módulo de **La Resortera (UC9)** para evaluar a sus compañeros.
+3. **Poder Inmediato (Panel Admin):** El Administrador tiene control de "kill switch" (UC12) para reaccionar ante los Reportes de Spam (UC5) y limpiar la pantalla de demostración instantáneamente en la feria.
